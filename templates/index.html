@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>METAR Reader</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 640px;
+      margin: 3rem auto;
+      padding: 0 1.5rem;
+      line-height: 1.5;
+      color: #1a1a1a;
+      background: #fafafa;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    p.tagline { color: #555; margin-top: 0; }
+    form {
+      display: flex;
+      gap: 0.5rem;
+      margin: 1.5rem 0;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 0.6rem 0.8rem;
+      font-size: 1rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    button {
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 6px;
+      background: #2563eb;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover { background: #1d4ed8; }
+    .error {
+      background: #fee2e2;
+      color: #991b1b;
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+    }
+    .station-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 1.2rem 0 0.6rem;
+      color: #1e293b;
+    }
+    .summary-lines {
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+    .summary-line {
+      padding: 0.7rem 1rem;
+      font-size: 1.05rem;
+    }
+    .summary-line:nth-child(odd) { background: #eff6ff; color: #1e3a8a; }
+    .summary-line:nth-child(even) { background: #ecfdf5; color: #065f46; }
+    .raw {
+      background: #f3f4f6;
+      padding: 0.8rem 1rem;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: #444;
+      word-break: break-all;
+    }
+    .raw-label {
+      font-size: 0.8rem;
+      color: #888;
+      margin-bottom: 0.3rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+  </style>
+</head>
+<body>
+  <h1>METAR Reader</h1>
+  <p class="tagline">Type an airport code to get today's weather in plain English.</p>
+
+  <form method="post">
+    <input
+      type="text"
+      name="airport_code"
+      placeholder="e.g. KSEA"
+      value="{{ airport_code }}"
+      autofocus
+      maxlength="4"
+      autocomplete="off"
+    >
+    <button type="submit">Get Weather</button>
+  </form>
+
+  {% if error %}
+    <div class="error">{{ error }}</div>
+  {% endif %}
+
+  {% if summary_lines %}
+    <div class="station-title">
+      {% if station_name %}{{ station_name }} ({{ airport_code }}){% else %}{{ airport_code }}{% endif %}
+    </div>
+    <div class="summary-lines">
+      {% for line in summary_lines %}
+        <div class="summary-line">{{ line }}</div>
+      {% endfor %}
+    </div>
+    <div class="raw-label">Raw METAR</div>
+    <div class="raw">{{ raw_metar }}</div>
+  {% endif %}
+</body>
+</html>
